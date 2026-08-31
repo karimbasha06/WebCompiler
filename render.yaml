@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: webcompiler
+    runtime: python
+    buildCommand: |
+      pip install -r requirements.txt
+      mkdir -p output
+      bison -d parser.y
+      flex lexer.l
+      gcc parser.tab.c lex.yy.c -o output/parser
+    startCommand: gunicorn app:app

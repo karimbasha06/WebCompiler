@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>LEX + YACC Web Compiler</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #eef2f7;
+            color: #1f2937;
+            min-height: 100vh;
+        }
+
+        /* ==================================================
+           HEADER
+           ================================================== */
+
+        .header {
+            background: #1e293b;
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .header h1 {
+            font-size: 40px;
+            margin-bottom: 12px;
+        }
+
+        .header p {
+            font-size: 17px;
+            color: #cbd5e1;
+        }
+
+        /* ==================================================
+           MAIN CONTAINER
+           ================================================== */
+
+        .container {
+            width: 92%;
+            max-width: 1400px;
+            margin: 30px auto;
+        }
+
+        /* ==================================================
+           CARD
+           ================================================== */
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+
+            box-shadow:
+                0 5px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .card h2 {
+            margin-bottom: 20px;
+            color: #1e293b;
+            font-size: 26px;
+        }
+
+        /* ==================================================
+           SOURCE CODE
+           ================================================== */
+
+        textarea {
+            width: 100%;
+            height: 350px;
+
+            padding: 20px;
+
+            font-family: "Courier New", monospace;
+            font-size: 16px;
+            line-height: 1.6;
+
+            border: 2px solid #cbd5e1;
+            border-radius: 10px;
+
+            resize: vertical;
+            outline: none;
+
+            background: #f8fafc;
+        }
+
+        textarea:focus {
+            border-color: #2563eb;
+            background: white;
+        }
+
+        /* ==================================================
+           BUTTON
+           ================================================== */
+
+        .run-button {
+            margin-top: 18px;
+
+            padding: 14px 30px;
+
+            background: #2563eb;
+            color: white;
+
+            border: none;
+            border-radius: 8px;
+
+            font-size: 17px;
+            font-weight: bold;
+
+            cursor: pointer;
+        }
+
+        .run-button:hover {
+            background: #1d4ed8;
+        }
+
+        /* ==================================================
+           GRID
+           ================================================== */
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        /* ==================================================
+           OUTPUT
+           ================================================== */
+
+        .output {
+            background: #0f172a;
+            color: #22c55e;
+
+            padding: 20px;
+
+            border-radius: 10px;
+
+            min-height: 250px;
+
+            overflow-x: auto;
+            overflow-y: auto;
+
+            font-family: "Courier New", monospace;
+            font-size: 15px;
+
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .output pre {
+            margin: 0;
+
+            font-family: "Courier New", monospace;
+
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .placeholder {
+            color: #94a3b8;
+            text-align: center;
+            padding-top: 80px;
+        }
+
+        /* ==================================================
+           TABLE
+           ================================================== */
+
+        .table-container {
+            max-height: 450px;
+            overflow-y: auto;
+
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+
+            font-family: "Courier New", monospace;
+        }
+
+        th {
+            background: #0f172a;
+            color: white;
+
+            padding: 13px;
+
+            text-align: left;
+
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+
+        td {
+            padding: 12px;
+
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        tr:hover {
+            background: #e2e8f0;
+        }
+
+        /* ==================================================
+           SECTION BORDERS
+           ================================================== */
+
+        .semantic-card {
+            border-left: 6px solid #7c3aed;
+        }
+
+        .symbol-card {
+            border-left: 6px solid #2563eb;
+        }
+
+        .tac-card {
+            border-left: 6px solid #059669;
+        }
+
+        .quad-card {
+            border-left: 6px solid #ea580c;
+        }
+
+        /* ==================================================
+           SUCCESS / ERROR
+           ================================================== */
+
+        .success {
+            color: #22c55e;
+            font-weight: bold;
+        }
+
+        .error {
+            color: #ef4444;
+            font-weight: bold;
+        }
+
+        /* ==================================================
+           SUMMARY
+           ================================================== */
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+
+        .summary-box {
+            background: #0f172a;
+
+            color: #22c55e;
+
+            padding: 20px;
+
+            border-radius: 10px;
+
+            font-family: "Courier New", monospace;
+            font-size: 16px;
+        }
+
+        /* ==================================================
+           FOOTER
+           ================================================== */
+
+        .footer {
+            text-align: center;
+
+            padding: 30px;
+
+            color: #64748b;
+
+            font-size: 15px;
+        }
+
+        /* ==================================================
+           RESPONSIVE
+           ================================================== */
+
+        @media (max-width: 900px) {
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 32px;
+            }
+
+            .container {
+                width: 95%;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- ======================================================
+     HEADER
+     ====================================================== -->
+
+<div class="header">
+
+    <h1>LEX + YACC Web Compiler</h1>
+
+    <p>
+        Lexical Analysis • Syntax Analysis • Semantic Analysis
+        • Symbol Table • Intermediate Code
+    </p>
+
+</div>
+
+
+<div class="container">
+
+
+<!-- ======================================================
+     SOURCE CODE
+     ====================================================== -->
+
+<div class="card">
+
+    <h2>💻 Source Code</h2>
+
+    <form method="POST">
+
+        <textarea
+            name="code"
+            id="code"
+            placeholder="Enter your C code here..."
+        >{{ code }}</textarea>
+
+        <button
+            type="submit"
+            class="run-button"
+        >
+            ▶ Run Compiler
+        </button>
+
+    </form>
+
+</div>
+
+
+<!-- ======================================================
+     LEXICAL + SYNTAX
+     ====================================================== -->
+
+<div class="grid">
+
+
+    <!-- ==================================================
+         LEXICAL ANALYSIS
+         ================================================== -->
+
+    <div class="card">
+
+        <h2>🔤 Lexical Analysis</h2>
+
+        {% if tokens %}
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>#</th>
+                        <th>Token Type</th>
+                        <th>Lexeme</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for token in tokens %}
+
+                    <tr>
+
+                        <td>
+                            {{ loop.index }}
+                        </td>
+
+                        <td>
+                            {{ token.type }}
+                        </td>
+
+                        <td>
+                            {{ token.lexeme }}
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="output">
+
+            <pre class="placeholder">
+No tokens generated yet.
+            </pre>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- ==================================================
+         SYNTAX ANALYSIS
+         ================================================== -->
+
+    <div class="card">
+
+        <h2>🧩 Syntax Analysis</h2>
+
+        <div class="output">
+
+            {% if syntax_result %}
+
+                {% if "successful" in syntax_result|lower %}
+
+                <pre class="success">{{ syntax_result }}</pre>
+
+                {% else %}
+
+                <pre class="error">{{ syntax_result }}</pre>
+
+                {% endif %}
+
+            {% else %}
+
+                <pre class="placeholder">
+Syntax result will appear here...
+                </pre>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+</div>
+
+
+<!-- ======================================================
+     SEMANTIC ANALYSIS
+     ====================================================== -->
+
+<div class="card semantic-card">
+
+    <h2>🧠 Semantic Analysis</h2>
+
+    <div class="output">
+
+        {% if semantic_result %}
+
+            {% if "no semantic errors" in semantic_result|lower %}
+
+            <pre class="success">{{ semantic_result }}</pre>
+
+            {% else %}
+
+            <pre class="error">{{ semantic_result }}</pre>
+
+            {% endif %}
+
+        {% else %}
+
+            <pre class="placeholder">
+Semantic analysis result will appear here...
+            </pre>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<!-- ======================================================
+     SYMBOL TABLE
+     ====================================================== -->
+
+<div class="card symbol-card">
+
+    <h2>📋 Symbol Table</h2>
+
+    {% if symbol_table %}
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>#</th>
+                    <th>Variable Name</th>
+                    <th>Data Type</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for symbol in symbol_table %}
+
+                <tr>
+
+                    <td>
+                        {{ loop.index }}
+                    </td>
+
+                    <td>
+                        {{ symbol.name }}
+                    </td>
+
+                    <td>
+                        {{ symbol.type }}
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+    <div class="output">
+
+        <pre class="placeholder">
+No symbols declared yet.
+        </pre>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+
+<!-- ======================================================
+     THREE ADDRESS CODE
+     ====================================================== -->
+
+<div class="card tac-card">
+
+    <h2>⚙️ Intermediate Code — Three Address Code</h2>
+
+    <div class="output">
+
+        {% if tac_result %}
+
+            <pre>{{ tac_result }}</pre>
+
+        {% else %}
+
+            <pre class="placeholder">
+Three Address Code will appear here...
+            </pre>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<!-- ======================================================
+     QUADRUPLE REPRESENTATION
+     ====================================================== -->
+
+<div class="card quad-card">
+
+    <h2>🔢 Quadruple Representation</h2>
+
+    {% if quadruples %}
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>#</th>
+                    <th>Operator</th>
+                    <th>Argument 1</th>
+                    <th>Argument 2</th>
+                    <th>Result</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for quad in quadruples %}
+
+                <tr>
+
+                    <td>
+                        {{ quad.number }}
+                    </td>
+
+                    <td>
+                        {{ quad.operator }}
+                    </td>
+
+                    <td>
+                        {{ quad.arg1 }}
+                    </td>
+
+                    <td>
+                        {{ quad.arg2 }}
+                    </td>
+
+                    <td>
+                        {{ quad.result }}
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+    <div class="output">
+
+        <pre class="placeholder">
+Quadruples will appear here after successful compilation...
+        </pre>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+
+<!-- ======================================================
+     COMPILER SUMMARY
+     ====================================================== -->
+
+<div class="card">
+
+    <h2>📊 Compiler Summary</h2>
+
+    <div class="summary-grid">
+
+
+        <!-- TOKEN COUNT -->
+
+        <div class="summary-box">
+
+            {% if tokens %}
+
+                Total Tokens: {{ tokens|length }}
+
+            {% else %}
+
+                Total Tokens: 0
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- SYMBOL COUNT -->
+
+        <div class="summary-box">
+
+            {% if symbol_table %}
+
+                Total Symbols: {{ symbol_table|length }}
+
+            {% else %}
+
+                Total Symbols: 0
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- QUADRUPLE COUNT -->
+
+        <div class="summary-box">
+
+            {% if quadruples %}
+
+                Total Quadruples: {{ quadruples|length }}
+
+            {% else %}
+
+                Total Quadruples: 0
+
+            {% endif %}
+
+        </div>
+
+
+    </div>
+
+</div>
+
+
+</div>
+
+
+<!-- ======================================================
+     FOOTER
+     ====================================================== -->
+
+<div class="footer">
+
+    LEX + YACC Web Compiler
+
+    <br><br>
+
+    Compiler Design Project
+
+</div>
+
+
+</body>
+
+</html>

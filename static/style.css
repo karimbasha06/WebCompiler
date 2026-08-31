@@ -1,0 +1,19 @@
+.success {
+    border: 2px solid #16a34a;
+}
+
+.error {
+    border: 2px solid #dc2626;
+}
+
+.status-success {
+    color: #22c55e;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.status-error {
+    color: #ef4444;
+    font-size: 18px;
+    font-weight: bold;
+}
